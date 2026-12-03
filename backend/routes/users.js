@@ -7,6 +7,8 @@ import { singleUpload } from '../middleware/singleUpload.js';
 var router = express.Router();
 
 //app.js prefix: /users
+router.get('/profile', authenticateToken, userController.getProfile); // Profil lekérése
+
 router.get('/', userController.getAll); // Összes felhasználó lekérése
 router.get('/test', authenticateToken, userController.test); // Test endpoint
 router.post('/refresh-token', userController.refreshToken); // Refresh token endpoint
@@ -14,12 +16,12 @@ router.post('/logout', userController.logout); // Logout endpoint
 router.get('/:id', userController.getById); // Felhasználó lekérése ID alapján
 
 router.post('/register',
-singleUpload('profilkep', {
+  singleUpload('profilkep', {
     folder: 'images',
     prefix: 'profil',
     maxSize: 2 * 1024 * 1024, // 2 MB
     allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp']
-})
+  })
   , userController.create); // Új felhasználó hozzáadása
 
 
