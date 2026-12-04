@@ -24,7 +24,8 @@ export function createMulterConfig(options = {}) {
         filename(req, file, cb) {
             const ext = path.extname(file.originalname).toLowerCase();
             const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-            cb(null, `${prefix}-${uniqueSuffix}${ext}`);
+            const userPrefix = req.user && req.user.id ? `${req.user.id}-` : '';
+            cb(null, `${userPrefix}${prefix}-${uniqueSuffix}${ext}`);
         }
     });
 
