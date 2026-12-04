@@ -30,7 +30,9 @@ export function createMulterConfig(options = {}) {
 
     function fileFilter(req, file, cb) {
         if (!allowedMimeTypes.includes(file.mimetype)) {
-            return cb(new Error('Nem engedélyezett fájlformátum'));
+            const error = new Error('Nem engedélyezett fájlformátum');
+            error.code = 'INVALID_FILE_TYPE';
+            return cb(error);
         }
         cb(null, true);
     }
