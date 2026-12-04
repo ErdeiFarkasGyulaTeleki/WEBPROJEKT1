@@ -7,31 +7,37 @@ const UserModel = {
     return rows;
   },
 
-    // Felhasználó lekérése ID alapján
-    async getById(id) {
+  // Felhasználó lekérése ID alapján
+  async getById(id) {
     const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [id]);
     return rows[0];
   },
 
-    // Új felhasználó hozzáadása
-    async create(user) {
-    const {email, password, name, phone, profileimage } = user;
+  // Új felhasználó hozzáadása
+  async create(user) {
+    const { email, password, name, phone, profileimage } = user;
     const [result] = await pool.query('INSERT INTO users ( email, password, name, phone, profileimage) VALUES (?, ?, ?, ?, ?)', [email, password, name, phone, profileimage]);
     return { id: result.insertId, ...user };
   },
 
-    // Felhasználó lekérése email alapján
-    async getByEmail(email) {
+  // Felhasználó lekérése email alapján
+  async getByEmail(email) {
     const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
-    return rows[0];    
+    return rows[0];
   },
 
-    // lastlogin frissítése
-    async updateLastLogin(id) {
+  // lastlogin frissítése
+  async updateLastLogin(id) {
     const [result] = await pool.query('UPDATE users SET lastlogin = NOW() WHERE id = ?', [id]);
     return result.affectedRows > 0;
-  }
+  },
 
+  // Felhasználó profiljának frissítése
+  async updateProfile(id, user) {
+    const { name, phone, profileimage } = user;
+    const [result] = await pool.query('UPDATE users SET name = ?, phone = ?, profileimage = ? WHERE id = ?', [name, phone, profileimage, id]);
+    return result.affectedRows > 0 ? { id, ...user } : null;
+  }
 }
 
 export default UserModel;
