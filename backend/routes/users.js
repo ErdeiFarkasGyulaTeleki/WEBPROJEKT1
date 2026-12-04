@@ -8,6 +8,14 @@ var router = express.Router();
 
 //app.js prefix: /users
 router.get('/profile', authenticateToken, userController.getProfile); // Profil lekérése
+router.put('/userprofile', authenticateToken,
+  singleUpload('profilkep', {
+    folder: 'images',
+    prefix: 'profil',
+    maxSize: 5 * 1024 * 1024, // 5 MB
+    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp']
+  }), userController.updateProfile
+); // Profil frissítése
 
 router.get('/', userController.getAll); // Összes felhasználó lekérése
 router.get('/test', authenticateToken, userController.test); // Test endpoint
@@ -19,10 +27,10 @@ router.post('/register',
   singleUpload('profilkep', {
     folder: 'images',
     prefix: 'profil',
-    maxSize: 2 * 1024 * 1024, // 2 MB
+    maxSize: 5 * 1024 * 1024, // 5 MB
     allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp']
-  })
-  , userController.create); // Új felhasználó hozzáadása
+  }), userController.create
+); // Új felhasználó hozzáadása
 
 
 

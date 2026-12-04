@@ -71,6 +71,24 @@ const UserController = {
         }
     },
 
+    async updateProfile(req, res) {
+        const userId = req.user.id;
+        const { name, phone } = req.body;
+        const profileimage = req.file ? req.file.filename : null;
+
+        try {
+            const updatedUser = await userModel.updateProfile(userId, { name, phone, profileimage });
+            if (updatedUser) {
+                res.json(updatedUser);
+            } else {
+                res.status(404).json({ error: 'Nincs ilyen felhasználó' });
+            }
+        } catch (error) {
+            console.error('Error updating user profile:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    },
+
     // Új felhasználó hozzáadása
     async create(req, res) {
         //multer middleware használata a profilkép feltöltéséhez
