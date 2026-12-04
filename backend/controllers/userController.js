@@ -74,12 +74,18 @@ const UserController = {
     async updateProfile(req, res) {
         const userId = req.user.id;
         const { name, phone } = req.body;
-        const profileimage = req.file ? req.file.filename : null;
+
+        if (!name) {
+            return res.status(400).json({ error: 'A név mező nem lehet üres' });
+        }
+
+        const profileimage = req.file ? req.file.filename : req.user.profileimage;
 
         try {
             const updatedUser = await userModel.updateProfile(userId, { name, phone, profileimage });
             if (updatedUser) {
-                res.json(updatedUser);
+                const { password, ...userWithoutPassword } = updatedUser;
+                res.json(userWithoutPassword);
             } else {
                 res.status(404).json({ error: 'Nincs ilyen felhasználó' });
             }
