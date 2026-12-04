@@ -8,7 +8,7 @@ var router = express.Router();
 
 //app.js prefix: /users
 router.get('/profile', authenticateToken, userController.getProfile); // Profil lekérése
-router.put('/userprofile', authenticateToken,
+router.put('/profile', authenticateToken,
   singleUpload('profilkep', {
     folder: 'images',
     prefix: 'profil',
