@@ -35,8 +35,9 @@ const UserModel = {
   // Felhasználó profiljának frissítése
   async updateProfile(id, user) {
     const { name, phone, profileimage } = user;
-    const [result] = await pool.query('UPDATE users SET name = ?, phone = ?, profileimage = ? WHERE id = ?', [name, phone, profileimage, id]);
-    return result.affectedRows > 0 ? { id, ...user } : null;
+    await pool.query('UPDATE users SET name = ?, phone = ?, profileimage = ? WHERE id = ?', [name, phone, profileimage, id]);
+    const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [id]);
+    return rows[0] ?? null;
   }
 }
 

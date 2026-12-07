@@ -12,7 +12,7 @@ router.put('/profile', authenticateToken,
   singleUpload('profilkep', {
     folder: 'images',
     prefix: 'profil',
-    maxSize: 5 * 1024 * 1024, // 5 MB
+    maxSize: 2 * 1024 * 1024, // 2 MB
     allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp']
   }), userController.updateProfile
 ); // Profil frissítése

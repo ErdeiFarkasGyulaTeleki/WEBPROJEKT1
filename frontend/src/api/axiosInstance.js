@@ -1,10 +1,12 @@
 import axios from 'axios';
 
+export const baseURL = 'http://localhost:8001'; // Backend szerver URL-je
+
 //axios instance létrehozása a baseURL beállításával
-const api = axios.create({  
-    baseURL: 'http://localhost:3000',
+const api = axios.create({
+    baseURL: baseURL,
     timeout: 5000,
-    headers: { 'Content-Type': 'application/json' },
+    // headers: { 'Content-Type': 'application/json' },
     withCredentials: true, // Engedélyezi a cookie-k küldését a kérésekkel
 });
 
@@ -37,9 +39,9 @@ api.interceptors.response.use(
                 // Ha a refresh token is lejárt vagy érvénytelen (pl. 403 Forbidden a szervertől),
                 // akkor a felhasználó munkamenete véget ért. Kiléptetjük / átirányítjuk a loginra.
                 console.error('A refresh token is lejárt vagy érvénytelen. Kérlek, jelentkezz be újra.');
-                
+
                 // Opcionális: Törölhetsz kliens oldali userstate-et, majd átirányítás:
-                window.location.href = '/login'; 
+                window.location.href = '/login';
 
                 return Promise.reject(refreshError);
             }

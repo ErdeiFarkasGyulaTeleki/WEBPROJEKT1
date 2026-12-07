@@ -2,6 +2,24 @@ import userModel from '../models/userModel.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
+import path from 'path';
+import { unlink } from 'node:fs/promises';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const profileImagesDirectory = path.resolve(__dirname, '..', 'public', 'images');
+
+async function removeProfileImage(filename) {
+    if (!filename) {
+        return;
+    }
+
+    try {
+        await unlink(path.join(profileImagesDirectory, path.basename(filename)));
+    } catch (error) {
+        console.error('Error removing old profile image:', error);
+    }
+}
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
@@ -56,42 +74,55 @@ const UserController = {
 
     async getProfile(req, res) {
         const userId = req.user.id;
+        console.log('Fetching profile for user ID:', req); // Debugging log
         try {
             const user = await userModel.getById(userId);
-            const { password, ...userWithoutPassword } = user; // Jelszó eltávolítása a válaszból
-
-            if (user) {
-                res.json(userWithoutPassword);
-            } else {
-                res.status(404).json({ error: 'Nincs ilyen felhasználó' });
+            console.log('Fetched user profile:', user); // Debugging log
+            if (!user) {
+                return res.status(404).json({ error: 'Nincs ilyen felhasználó' });
             }
+
+            const { password, ...userWithoutPassword } = user;
+            return res.json(userWithoutPassword);
         } catch (error) {
             console.error('Error fetching user profile:', error);
-            res.status(500).json({ error: 'Internal Server Error' });
+            return res.status(500).json({ error: 'Internal Server Error' });
         }
     },
 
     async updateProfile(req, res) {
         const userId = req.user.id;
-        const { name, phone } = req.body;
+        const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
 
         if (!name) {
             return res.status(400).json({ error: 'A név mező nem lehet üres' });
         }
 
-        const profileimage = req.file ? req.file.filename : req.user.profileimage;
-
         try {
-            const updatedUser = await userModel.updateProfile(userId, { name, phone, profileimage });
-            if (updatedUser) {
-                const { password, ...userWithoutPassword } = updatedUser;
-                res.json(userWithoutPassword);
-            } else {
-                res.status(404).json({ error: 'Nincs ilyen felhasználó' });
+            const currentUser = await userModel.getById(userId);
+            if (!currentUser) {
+                return res.status(404).json({ error: 'Nincs ilyen felhasználó' });
             }
+
+            const updatedUser = await userModel.updateProfile(userId, {
+                name,
+                phone: req.body.phone === undefined ? currentUser.phone : req.body.phone,
+                profileimage: req.file ? req.file.filename : currentUser.profileimage
+            });
+
+            if (!updatedUser) {
+                return res.status(404).json({ error: 'Nincs ilyen felhasználó' });
+            }
+
+            if (req.file && currentUser.profileimage !== updatedUser.profileimage) {
+                await removeProfileImage(currentUser.profileimage);
+            }
+
+            const { password, ...userWithoutPassword } = updatedUser;
+            return res.json(userWithoutPassword);
         } catch (error) {
             console.error('Error updating user profile:', error);
-            res.status(500).json({ error: 'Internal Server Error' });
+            return res.status(500).json({ error: 'Internal Server Error' });
         }
     },
 

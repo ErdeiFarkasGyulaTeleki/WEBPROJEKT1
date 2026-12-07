@@ -1,9 +1,9 @@
-import {NavLink} from 'react-router-dom'
-import './Navbar.css'
+import { NavLink } from "react-router-dom";
+import "./Navbar.css";
 
 export default function Navbar() {
     return (
-        <nav>  
+        <nav>
             <NavLink to="/">Kezdőlap</NavLink>
             <NavLink to="/login">Bejelentkezés</NavLink>
             <NavLink to="/register">Regisztráció</NavLink>
@@ -11,6 +11,7 @@ export default function Navbar() {
             <NavLink to="/multi-form">MultiForm</NavLink>
             <NavLink to="/admin">Admin</NavLink>
             <NavLink to="/test">TestForm</NavLink>
+            <NavLink to="/profile">Profil</NavLink>
         </nav>
-    )
+    );
 }
