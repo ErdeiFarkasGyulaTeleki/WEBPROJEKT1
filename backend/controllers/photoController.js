@@ -1,6 +1,6 @@
-import '../models/photoModel.js';
+import PhotoModel from '../models/photoModel.js';
 
-const photoController = {
+const PhotoController = {
     async getAll(req, res) {
         try {
             const photos = await PhotoModel.getAll();
@@ -14,7 +14,7 @@ const photoController = {
         try {
             const userId = 1;
 
-            if (!req.body.user_id || !req.body.title || !req.body.image_path) {
+            if (!req.body.title) {
                 return res.status(400).json({ error: 'Hiányzó kötelező mezők' });
             }
 
@@ -22,7 +22,7 @@ const photoController = {
                 user_id: userId,
                 title: req.body.title,
                 description: req.body.description || null,
-                image_path: req.body.image_path
+                image_path: req.file.filename
             });
 
             res.status(201).json(photo);
@@ -31,3 +31,5 @@ const photoController = {
         }
     }
 }
+
+export default PhotoController;

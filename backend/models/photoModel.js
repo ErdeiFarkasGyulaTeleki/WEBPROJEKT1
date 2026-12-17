@@ -2,7 +2,7 @@ import pool from '../config/db.js';
 
 const PhotoModel = {
     async getAll() {
-        const [rows] = await pool.query(`SELECT p.*, u.username FROM photos p JOIN users u ON p.user_id = u.id`);
+        const [rows] = await pool.query(`SELECT p.*, u.name FROM photos p JOIN users u ON p.user_id = u.id`);
         return rows;
     },
 
@@ -14,3 +14,5 @@ const PhotoModel = {
         return { id: result.insertId, ...photo };
     }
 }
+
+export default PhotoModel;
