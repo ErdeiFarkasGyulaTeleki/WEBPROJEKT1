@@ -38,7 +38,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/termekek', termekekRouter);
-app.use('/photos', photosRouter);
+app.use('/api/photos', photosRouter);
 
 app.use(errorHandler);
 
