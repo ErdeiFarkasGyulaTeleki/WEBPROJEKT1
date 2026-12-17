@@ -9,7 +9,7 @@ import path from 'path';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import { fileURLToPath } from 'url';
-import  'dotenv/config';
+import 'dotenv/config';
 import cors from 'cors';
 
 //var indexRouter = require('./routes/index');
@@ -18,13 +18,14 @@ import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
 import termekekRouter from './routes/termekek.js';
 import errorHandler from './middleware/errorHandler.js';
+import photosRouter from './routes/photos.js';
 
 var app = express();
 
 app.use(cors({
     origin: true, // Engedélyezi minden domain számára
     credentials: true // Engedélyezi a hitelesítő adatok küldését Cookie-kel (pl. a refresh token)
-}));  
+}));
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -37,6 +38,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/termekek', termekekRouter);
+app.use('/photos', photosRouter);
 
 app.use(errorHandler);
 
